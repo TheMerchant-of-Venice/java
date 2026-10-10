@@ -5,9 +5,9 @@ After=network.target
 [Service]
 Type=simple
 User=flex
-WorkingDirectory=/home/flex/Java-app/back-end
-EnvironmentFile=/home/flex/Java-app/back-end/.env
-ExecStart=/usr/lib/jvm/java-21-openjdk-amd64/bin/java -jar /home/flex/Java-app/back-end/build/libs/ci-back-end-0.0.1-SNAPSHOT.jar
+WorkingDirectory=/home/flex/java_project/Java-app/back-end
+EnvironmentFile=/home/flex/java_project/Java-app/back-end/.env
+ExecStart=/usr/lib/jvm/java-21-openjdk-amd64/bin/java -jar /home/flex/java_project/Java-app/back-end/build/libs/ci-back-end-0.0.1-SNAPSHOT.jar
 Restart=on-failure
 
 [Install]
