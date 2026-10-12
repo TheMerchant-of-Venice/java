@@ -17,17 +17,15 @@ UNIT_DST="/etc/systemd/system/java-app.service"
 cd "$FRONT_DIR"
 
 if [ -f package-lock.json ]; then
-    echo "  → npm ci"
     npm ci
 else
-    echo "  → npm install (lockfile отсутствует)"
     npm install
 fi
 
 npm run build
 
 BUILD_OUT="$FRONT_DIR/build"
-[ -d "$BUILD_OUT" ] || { echo "Нет $BUILD_OUT после сборки" >&2; exit 1; }
+[ -d "$BUILD_OUT" ]
 
 sudo mkdir -p "$WEB_ROOT"
 sudo find "$WEB_ROOT" -mindepth 1 -delete
@@ -47,14 +45,11 @@ fi
 
 SYSTEM_GRADLE="/opt/gradle/gradle-${NEEDED_VERSION}/bin/gradle"
 if [ -n "$NEEDED_VERSION" ] && [ -x "$SYSTEM_GRADLE" ]; then
-    echo "  → системный Gradle $NEEDED_VERSION"
     export PATH="/opt/gradle/gradle-${NEEDED_VERSION}/bin:$PATH"
     gradle bootJar
 elif [ -x ./gradlew ]; then
-    echo "  → wrapper ./gradlew"
     ./gradlew bootJar
 else
-    echo "  → gradle из PATH"
     gradle bootJar
 fi
 
