@@ -8,4 +8,4 @@ PermitRootLogin no
 PubkeyAuthentication yes
 EOF
 
-sudo systemctl reload ssh
+sudo systemctl reload sshd

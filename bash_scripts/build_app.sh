@@ -20,7 +20,7 @@ sudo cp -a "$FRONT_DIR/build" "/var/www/"
 # ----------------- Backend -----------------
 
 cd "$BACK_DIR"
-/opt/gradle/gradle-8.5/bin/gradle bootJar
+/opt/gradle/gradle-8.10.1/bin/gradle bootJar
 
 # ----------------- systemd unit -----------------
 sudo cp "$UNIT_SRC" "$UNIT_DST"
