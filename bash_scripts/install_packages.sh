@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-GRADLE_VERSION="8.10.1"
+GRADLE_VERSION="8.5"
 GRADLE_DIR="/opt/gradle/gradle-${GRADLE_VERSION}"
 NODE_VERSION="22"
 
