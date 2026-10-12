@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-sudo tee /etc/ssh/sshd_config.d/99-hardening.conf <<'EOF'
+sudo tee /etc/ssh/sshd_config.d/50-cloud-init.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
