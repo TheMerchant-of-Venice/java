@@ -11,7 +11,7 @@ if ! do-release-upgrade -f DistUpgradeViewNonInteractive; then
     if [ "$return_code" -eq 1 ]; then
         echo "Нет доступного релиза"
     else
-        echo "Код возврата $return_code" >&2
+        echo "Код возврата $return_code"
         exit "$return_code"
     fi
 fi

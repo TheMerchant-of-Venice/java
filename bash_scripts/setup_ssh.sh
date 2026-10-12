@@ -21,12 +21,9 @@ set_param "$MAIN_CONFIG" "PermitRootLogin"              "no"
 set_param "$MAIN_CONFIG" "PubkeyAuthentication"         "yes"
 
 #----------------------------------------------------------#
-if [ -f "$CLOUD_INIT_CONFIG" ]; then
-    set_param "$CLOUD_INIT_CONFIG" "PasswordAuthentication"       "no"
-    set_param "$CLOUD_INIT_CONFIG" "KbdInteractiveAuthentication" "no"
-fi
+set_param "$CLOUD_INIT_CONFIG" "PasswordAuthentication"  "no"
+
 
 #----------------------------------------------------------#
-sudo sshd -t
-sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd
+sudo systemctl reload ssh
 

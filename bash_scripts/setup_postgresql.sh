@@ -5,6 +5,7 @@ DB_USER="java_user"
 DB_PASS="1111"
 DB_NAME="java_db"
 
+##передаем sql код на stdin
 sudo -u postgres psql -v ON_ERROR_STOP=1 \
   -v usr="$DB_USER" -v pw="$DB_PASS" -v db="$DB_NAME" <<'SQL'
 

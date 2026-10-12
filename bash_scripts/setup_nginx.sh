@@ -1,9 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-CONFIG_DIR="$ROOT_DIR/configs"
+CONFIG_DIR="/home/flex/java_project/configs"
 
 NGINX_CONF_SRC="$CONFIG_DIR/nginx.conf"
 NGINX_SITE_SRC="$CONFIG_DIR/default"
