@@ -24,7 +24,6 @@ cd "$BACK_DIR"
 
 # ----------------- systemd unit -----------------
 sudo cp "$UNIT_SRC" "$UNIT_DST"
-sudo chmod 0644 "$UNIT_DST"
 
 # ----------------- Перезапуск -----------------
 sudo systemctl daemon-reload
