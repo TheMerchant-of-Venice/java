@@ -2,7 +2,7 @@
 set -euo pipefail
 
 
-bash update_release.sh
+#bash update_release.sh
 bash ssh.sh
 bash install_packages.sh
 bash postgresql.sh
