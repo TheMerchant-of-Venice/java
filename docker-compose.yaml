@@ -1,35 +1,37 @@
 services:
-
-web:
-    image: postgres: 18.6
-    container_name: app-postgres
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: app-web
     restart: unless-stopped
     ports:
-     - 5432:5432
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+     - 80:80
+     - 443:443
     networks:
      - net01
-
-
-backend:
-    image: postgres: 18.6
-    container_name: app-postgres
+    depends_on:
+     - db
+     - redis
+  back:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    env_file:
+     - ./.env
+    container_name: app-back
     restart: unless-stopped
     ports:
-     - 5432:5432
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+     - 8081:8081
     networks:
      - net01
+    depends_on:
+     - db
+     - redis
 
 
   db:
-    image: postgres: 18.6
+    image: postgres:18.6
     container_name: app-postgres
     restart: unless-stopped
     ports:
@@ -43,7 +45,7 @@ backend:
 
 
   redis:
-    image: redis: 8.0.5
+    image: redis:8.0.5
     container_name: app-redis
     restart: unless-stopped
     ports:
