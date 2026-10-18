@@ -16,7 +16,7 @@ server {
         ssl_certificate /etc/nginx/ssl/nginx-selfsigned.crt;
         ssl_certificate_key /etc/nginx/ssl/nginx-selfsigned.key;
 
-
+	resolver 127.0.0.11 valid=10s
 
 	#root /var/www/build;
         root /usr/share/nginx/html;
@@ -27,7 +27,8 @@ server {
 	# Проксирование
 
 	location /api/ {
-            proxy_pass http://app-back:8081;
+	    set $backend https://app-back:8081;
+            proxy_pass backend;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -36,7 +37,8 @@ server {
 
 
 	location /manage/ {
-	    proxy_pass http://app-back:8081;
+	    set $backend https://app-back:8081;
+            proxy_pass backend;
 	    proxy_set_header Host              $host;
 	    proxy_set_header X-Real-IP         $remote_addr;
 	    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;

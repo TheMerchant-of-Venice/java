@@ -13,7 +13,7 @@ services:
      - 80:80
      - 443:443
     networks:
-     - localnet
+     - internal
     depends_on:
      - db
      - redis
@@ -27,7 +27,7 @@ services:
     container_name: app-back
     restart: unless-stopped
     networks:
-     - localnet
+     - internal
     depends_on:
      - db
      - redis
@@ -41,8 +41,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+     - pgdata:/var/lib/postgresql
     networks:
-     - localnet
+     - internal
 
   redis:
     image: redis:8.0.5
@@ -51,9 +53,26 @@ services:
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
-     - localnet
+     - internal
+
+
+  ngrok:
+    image: ngrok/ngrok:3
+    container_name: app-ngrok
+    restart: unless-stopped
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command: http https://app-web:443 --log=stdout
+    networks:
+      - internal
+      - external
+
+volumes:
+  pgdata:
 
 networks:
-  localnet:
-    name: localnet
+  internal:
+    driver: bridge
+    internal: true
+  external:
     driver: bridge
