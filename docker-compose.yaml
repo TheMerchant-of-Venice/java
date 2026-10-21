@@ -8,15 +8,11 @@ services:
     volumes:
      - ./certs:/etc/nginx/ssl:ro
      - ./configs/nginx.conf:/etc/nginx/nginx.conf:ro
-     - ./configs/default://etc/nginx/conf.d/default.conf:ro
-    ports:
-     - 80:80
-     - 443:443
+     - ./configs/default:/etc/nginx/conf.d/default.conf:ro
     networks:
      - internal
     depends_on:
-     - db
-     - redis
+     - back
 
   back:
     build:
@@ -50,18 +46,16 @@ services:
     image: redis:8.0.5
     container_name: app-redis
     restart: unless-stopped
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
      - internal
 
 
   ngrok:
-    image: ngrok/ngrok:3
+    image: ngrok/ngrok:3-alpine
     container_name: app-ngrok
     restart: unless-stopped
-    environment:
-      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    env_file:
+     - ./.env.ngrok
     command: http https://app-web:443 --log=stdout
     networks:
       - internal
