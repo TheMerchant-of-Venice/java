@@ -5,6 +5,9 @@ services:
       dockerfile: Dockerfile.frontend
     container_name: app-web
     restart: unless-stopped
+    ports:
+     - 80:80
+     - 443:443
     volumes:
      - ./certs:/etc/nginx/ssl:ro
      - ./configs/nginx.conf:/etc/nginx/nginx.conf:ro
@@ -46,6 +49,26 @@ services:
     networks:
      - internal
 
+  gitlab:
+    image: gitlab/gitlab-ce:19.5.0-ce.0
+    container_name: gitlab
+    restart: unless-stopped
+    hostname: '192.168.118.151'
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://192.168.118.151:8929'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2424
+    ports:
+     - 8929:8929
+     - 2424:22
+    volumes:
+      - '$GITLAB_HOME/config:/etc/gitlab'
+      - '$GITLAB_HOME/logs:/var/log/gitlab'
+      - '$GITLAB_HOME/data:/var/opt/gitlab'
+    shm_size: '256m'
+    networks:
+     - external
+
   redis:
     image: redis:8.0.5
     container_name: app-redis
@@ -54,6 +77,7 @@ services:
      - internal
 
 
+<<<<<<< HEAD
   gitlab:
     image: gitlab/gitlab-ce:19.5.0-ce.0
     container_name: gitlab
@@ -76,6 +100,25 @@ services:
     shm_size: '256m'
     networks:
      - external
+=======
+
+
+
+
+
+#  ngrok:
+#    image: ngrok/ngrok:3-alpine
+#    container_name: app-ngrok
+#    restart: unless-stopped
+#    env_file:
+#     - ./.env.ngrok
+#    command: http https://app-web:443 --log=stdout
+#    networks:
+#      - internal
+#      - external
+
+
+>>>>>>> 27a9be1 (add gitlab service in docker compose)
 
 volumes:
   pgdata:
