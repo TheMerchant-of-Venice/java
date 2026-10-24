@@ -9,6 +9,9 @@ services:
      - ./certs:/etc/nginx/ssl:ro
      - ./configs/nginx.conf:/etc/nginx/nginx.conf:ro
      - ./configs/default:/etc/nginx/conf.d/default.conf:ro
+    ports:
+     - 80:80
+     - 443:443
     networks:
      - internal
      - external
@@ -71,7 +74,8 @@ services:
       - '$GITLAB_HOME/logs:/var/log/gitlab'
       - '$GITLAB_HOME/data:/var/opt/gitlab'
     shm_size: '256m'
-
+    networks:
+     - external
 
 volumes:
   pgdata:
