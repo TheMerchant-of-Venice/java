@@ -35,7 +35,7 @@ build_backend:
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
-    - docker tag $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE/backend:latest
+    - docker tag $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG $CI_REGISTRY_IMAGE/backend:latest
     - docker push $CI_REGISTRY_IMAGE/backend:latest
 
 
