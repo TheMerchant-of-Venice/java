@@ -55,7 +55,7 @@ services:
       GITLAB_OMNIBUS_CONFIG: |
         external_url 'http://192.168.22.128:8929'
         gitlab_rails['gitlab_shell_ssh_port'] = 2424
-        registry_external_url 'http://192.168.118.151:5050'
+        registry_external_url 'http://192.168.22.128:5050'
         registry['enable'] = true
     ports:
      - 8929:8929
