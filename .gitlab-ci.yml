@@ -7,9 +7,9 @@ variables:
 build_frontend:
     stage: build
     image: $DOCKER_IMAGE
-    script: docker build --pull -t frontend -f Dockerfile.frontend
+    script: docker build --pull -t frontend -f Dockerfile.frontend .
 
 build_backend:
     stage: build
     image: $DOCKER_IMAGE
-    script: docker build --pull -t backend -f Dockerfile.backend
+    script: docker build --pull -t backend -f Dockerfile.backend .
