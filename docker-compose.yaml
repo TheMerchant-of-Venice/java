@@ -1,8 +1,6 @@
 services:
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend
+    image: 192.168.22.128:5050/test/java_project/frontend:latest
     container_name: app-web
     restart: unless-stopped
     volumes:
@@ -19,9 +17,7 @@ services:
      - back
 
   back:
-    build:
-      context: .
-      dockerfile: Dockerfile.backend
+    image: 192.168.22.128:5050/test/java_project/backend:latest
     env_file:
      - ./.env
     container_name: app-back
