@@ -14,8 +14,9 @@ build_frontend:
       alias: docker
       command: ["--insecure-registry=192.168.22.128:5050"]
   script:
+    - IMAGE_TAG=$(date +%Y-%m-%d-%H-%M)
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:v1 -f Dockerfile.frontend .
+    - docker build --pull -t $CI_REGISTRY_IMAGE/IMAGE_TAG -f Dockerfile.frontend .
     - docker push $CI_REGISTRY_IMAGE/frontend:v1
 
 build_backend:
@@ -24,5 +25,8 @@ build_backend:
   services:
     - name: $DOCKER_DIND
       alias: docker
+      command: ["--insecure-registry=192.168.22.128:5050"]
   script:
-    - docker build --pull -t backend -f Dockerfile.backend .
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build --pull -t $CI_REGISTRY_IMAGE/IMAGE_TAG -f Dockerfile.backend .
+    - docker push $CI_REGISTRY_IMAGE/IMAGE_TAG
