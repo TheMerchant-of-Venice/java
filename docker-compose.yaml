@@ -53,14 +53,17 @@ services:
     image: gitlab/gitlab-ce:19.5.0-ce.0
     container_name: gitlab
     restart: unless-stopped
-    hostname: '192.168.118.151'
+    hostname: '192.168.22.128'
     environment:
       GITLAB_OMNIBUS_CONFIG: |
-        external_url 'http://192.168.118.151:8929'
+        external_url 'http://192.168.22.128:8929'
         gitlab_rails['gitlab_shell_ssh_port'] = 2424
+        registry_external_url 'http://192.168.118.151:5050'
+        registry['enable'] = true
     ports:
      - 8929:8929
      - 2424:22
+     - 5050:5050
     volumes:
       - '$GITLAB_HOME/config:/etc/gitlab'
       - '$GITLAB_HOME/logs:/var/log/gitlab'
@@ -77,7 +80,6 @@ services:
      - internal
 
 
-<<<<<<< HEAD
   gitlab:
     image: gitlab/gitlab-ce:19.5.0-ce.0
     container_name: gitlab
@@ -100,9 +102,17 @@ services:
     shm_size: '256m'
     networks:
      - external
-=======
 
 
+ gitlab-runner:
+    image: gitlab/gitlab-runner:alpine3.21-v18.11.0
+    container_name: gitlab-runner
+    restart: unless-stopped
+    volumes:
+      - /srv/gitlab-runner/config:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+     - external
 
 
 
@@ -118,7 +128,6 @@ services:
 #      - external
 
 
->>>>>>> 27a9be1 (add gitlab service in docker compose)
 
 volumes:
   pgdata:
