@@ -66,7 +66,7 @@ deploy_app:
   stage: deploy
   image: $DOCKER_IMAGE
   script:
-    - cd /app
+    - cd /home/flex/java_project
     - IMAGE_TAG=$IMAGE_TAG docker compose pull
     - IMAGE_TAG=$IMAGE_TAG docker compose up -d
   only:
