@@ -43,13 +43,21 @@ test_frontend:
   stage: test
   needs: ["build_frontend"]
   image: $DOCKER_IMAGE
+  services:
+    - name: $DOCKER_DIND
+      alias: docker
+      command: ["--insecure-registry=192.168.22.128:5050"]
   script:
     - docker run --rm $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
 
-test_frontend:
+test_backend:
   stage: test
   needs: ["build_backend"]
   image: $DOCKER_IMAGE
+  services:
+    - name: $DOCKER_DIND
+      alias: docker
+      command: ["--insecure-registry=192.168.22.128:5050"]
   script:
     - docker run --rm $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
 
