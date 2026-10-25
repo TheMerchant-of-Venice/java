@@ -3,13 +3,23 @@ stages:
 
 variables:
   DOCKER_IMAGE: docker:24.0.5-cli
+  DOCKER_DIND: docker:24.0.5-dind
+  DOCKER_TLS_CERTDIR: "/certs"
 
 build_frontend:
-    stage: build
-    image: $DOCKER_IMAGE
-    script: docker build --pull -t frontend -f Dockerfile.frontend .
+  stage: build
+  image: $DOCKER_IMAGE
+  services:
+    - name: $DOCKER_DIND
+      alias: docker
+  script:
+    - docker build --pull -t frontend -f Dockerfile.frontend .
 
 build_backend:
-    stage: build
-    image: $DOCKER_IMAGE
-    script: docker build --pull -t backend -f Dockerfile.backend .
+  stage: build
+  image: $DOCKER_IMAGE
+  services:
+    - name: $DOCKER_DIND
+      alias: docker
+  script:
+    - docker build --pull -t backend -f Dockerfile.backend .
