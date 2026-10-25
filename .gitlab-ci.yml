@@ -19,6 +19,8 @@ build_frontend:
     - name: $DOCKER_DIND
       alias: docker
       command: ["--insecure-registry=192.168.22.128:5050"]
+  variables:
+     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -f Dockerfile.frontend .
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
@@ -32,6 +34,8 @@ build_backend:
     - name: $DOCKER_DIND
       alias: docker
       command: ["--insecure-registry=192.168.22.128:5050"]
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
