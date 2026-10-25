@@ -13,7 +13,9 @@ build_frontend:
     - name: $DOCKER_DIND
       alias: docker
   script:
-    - docker build --pull -t frontend -f Dockerfile.frontend .
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:v1 -f Dockerfile.frontend .
+    - docker push $CI_REGISTRY_IMAGE/frontend:v1
 
 build_backend:
   stage: build
