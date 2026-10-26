@@ -34,9 +34,10 @@ test_frontend:
 deploy_app:
   stage: deploy
   script:
-    - cd /app
-    - IMAGE_TAG=$IMAGE_TAG docker compose pull
-    - IMAGE_TAG=$IMAGE_TAG docker compose up -d
+    - cd /home/flex/java_project
+    - export IMAGE_TAG=$IMAGE_TAG
+    - docker compose pull
+    - docker compose up -d
   only:
     - main
 
