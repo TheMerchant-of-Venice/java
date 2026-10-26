@@ -37,8 +37,8 @@ deploy_app:
     - cd /home/flex/java_project
     - export IMAGE_TAG=$IMAGE_TAG
     - docker compose pull
-    - docker compose down
-    - docker compose --rm up -d
+    - docker rm -f redis postgres back web || true
+    - docker compose  up -d
   only:
     - main
 
