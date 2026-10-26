@@ -42,29 +42,6 @@ services:
     networks:
      - internal
 
-  gitlab:
-    image: gitlab/gitlab-ce:19.5.0-ce.0
-    container_name: gitlab
-    restart: unless-stopped
-    hostname: '192.168.22.128'
-    environment:
-      GITLAB_OMNIBUS_CONFIG: |
-        external_url 'http://192.168.22.128:8929'
-        gitlab_rails['gitlab_shell_ssh_port'] = 2424
-        registry_external_url 'http://192.168.22.128:5050'
-        registry['enable'] = true
-    ports:
-     - 8929:8929
-     - 2424:22
-     - 5050:5050
-    volumes:
-      - '$GITLAB_HOME/config:/etc/gitlab'
-      - '$GITLAB_HOME/logs:/var/log/gitlab'
-      - '$GITLAB_HOME/data:/var/opt/gitlab'
-    shm_size: '256m'
-    networks:
-     - external
-
   redis:
     image: redis:8.0.5
     container_name: app-redis
@@ -73,15 +50,6 @@ services:
      - internal
 
 
-  gitlab-runner:
-    image: gitlab/gitlab-runner:alpine3.21-v18.11.0
-    container_name: gitlab-runner
-    restart: unless-stopped
-    volumes:
-      - /srv/gitlab-runner/config:/etc/gitlab-runner
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-     - external
 
 #  ngrok:
 #    image: ngrok/ngrok:3-alpine
