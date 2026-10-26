@@ -14,13 +14,13 @@ before_script:
 build_frontend:
   stage: build
   script:
-    - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -f Dockerfile.frontend .
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -f Dockerfile.frontend .
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
 
 build_backend:
   stage: build
   script:
-    - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
 
 test_frontend:
@@ -34,7 +34,7 @@ test_frontend:
 deploy_app:
   stage: deploy
   script:
-    - cd /home/flex/java_project
+    - cd /app
     - IMAGE_TAG=$IMAGE_TAG docker compose pull
     - IMAGE_TAG=$IMAGE_TAG docker compose up -d
   only:
