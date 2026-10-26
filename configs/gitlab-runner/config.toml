@@ -1,0 +1,15 @@
+concurrent = 1
+check_interval = 0
+
+[[runners]]
+  name = "laptop-dc"
+  url = "http://192.168.22.128:8929"
+  token = "glrt-bhl3hwH6Kfu6UcJfX-NQa286MQpwOjEKdDozCnU6MQ8.01.171xss285"
+  executor = "docker"
+  [runners.docker]
+    image = "docker:24.0.5-cli" 
+    privileged = true
+    insecure_registries = ["192.168.22.128:5050"]
+    disable_entrypoint_overwrite = false
+    disable_cache = false
+    volumes = ["/certs/client", "/cache", "/home/flex/java_project:/app"]
