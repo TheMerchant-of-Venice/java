@@ -39,3 +39,5 @@ deploy_app:
     - IMAGE_TAG=$IMAGE_TAG docker compose up -d
   only:
     - main
+
+#
