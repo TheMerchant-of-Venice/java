@@ -30,7 +30,7 @@ server {
 	# Проксирование
 
 	location /api/ {
-	    set $backend app-back:8081;
+	    set $backend back:8081;
             proxy_pass http://$backend;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
@@ -40,7 +40,7 @@ server {
 
 
 	location /manage/ {
-	    set $backend app-back:8081;
+	    set $backend back:8081;
             proxy_pass http://$backend;
 	    proxy_set_header Host              $host;
 	    proxy_set_header X-Real-IP         $remote_addr;
