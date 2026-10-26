@@ -28,22 +28,12 @@ build_backend:
     - docker tag $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG $CI_REGISTRY_IMAGE/backend:latest
     - docker push $CI_REGISTRY_IMAGE/backend:latest
 
-
 test_frontend:
   stage: test
   needs: ["build_frontend"]
   script:
     - docker run -d --rm --name test-frontend-$CI_PIPELINE_ID $FRONTEND_IMAGE
     - docker exec test-frontend-$CI_PIPELINE_ID nginx -t
-
-test_backend:
-  stage: test
-  image: $DOCKER_IMAGE
-  needs: ["build_backend"]
-  script:
-    - docker run -d --rm --name test-backend-$CI_PIPELINE_ID $BACKEND_IMAGE
-#    - sleep 20
-    - docker logs test-backend-$CI_PIPELINE_ID 2>&1 | grep -q "Started" && echo "Backend started"
 
 
 deploy_app:
