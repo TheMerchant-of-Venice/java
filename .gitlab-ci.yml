@@ -16,16 +16,12 @@ build_frontend:
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -f Dockerfile.frontend .
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
-    - docker tag $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:latest
-    - docker push $CI_REGISTRY_IMAGE/frontend:latest
 
 build_backend:
   stage: build
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
-    - docker tag $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG $CI_REGISTRY_IMAGE/backend:latest
-    - docker push $CI_REGISTRY_IMAGE/backend:latest
 
 test_frontend:
   stage: test
