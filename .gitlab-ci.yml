@@ -12,6 +12,7 @@ before_script:
 
 build_frontend:
   stage: build
+  image: $DOCKER_IMAGE
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -f Dockerfile.frontend .
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
