@@ -7,6 +7,8 @@ variables:
   BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
   DOCKER_IMAGE: docker:24.0.5-cli
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
@@ -27,27 +29,21 @@ build_backend:
     - docker push $CI_REGISTRY_IMAGE/backend:latest
 
 
-#test_frontend:
-#  stage: test
-#  needs: ["build_frontend"]
-#  image: $DOCKER_IMAGE
-#  services:
-#    - name: $DOCKER_DIND
-#      alias: docker
-#      command: ["--insecure-registry=192.168.22.128:5050"]
-#  script:
-#    - docker run --rm $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
+test_frontend:
+  stage: test
+  needs: ["build_frontend"]
+  script:
+    - docker run -d --rm --name test-frontend-$CI_PIPELINE_ID $FRONTEND_IMAGE
+    - docker exec test-frontend-$CI_PIPELINE_ID $FRONTEND_IMAGE nginx -t
 
-#test_backend:
-#  stage: test
-#  needs: ["build_backend"]
-#  image: $DOCKER_IMAGE
-#  services:
-#   - name: $DOCKER_DIND
-#      alias: docker
-#      command: ["--insecure-registry=192.168.22.128:5050"]
-#  script:
-#    - docker run --rm $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
+test_backend:
+  stage: test
+  image: $DOCKER_IMAGE
+  needs: ["build_backend"]
+  script:
+    - docker run -d --rm --name test-backend-$CI_PIPELINE_ID $BACKEND_IMAGE
+#    - sleep 20
+    - docker logs test-backend-$CI_PIPELINE_ID 2>&1 | grep -q "Started" && echo "Backend started"
 
 
 deploy_app:
