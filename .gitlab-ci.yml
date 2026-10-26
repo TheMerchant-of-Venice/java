@@ -5,10 +5,8 @@ stages:
 
 variables:
   BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
-  DOCKER_IMAGE: docker:24.0.5-cli
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
-  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
@@ -22,6 +20,7 @@ build_frontend:
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
 
 build_backend:
+  stage: build
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
@@ -38,7 +37,6 @@ test_frontend:
 
 deploy_app:
   stage: deploy
-  image: $DOCKER_IMAGE
   script:
     - cd /home/flex/java_project
     - IMAGE_TAG=$IMAGE_TAG docker compose pull

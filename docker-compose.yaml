@@ -1,6 +1,6 @@
 services:
   web:
-    image: 192.168.22.128:5050/test/java_project/frontend:latest
+    image: 192.168.22.128:5050/test/java_project/frontend:${IMAGE_TAG}
     container_name: web
     restart: unless-stopped
     volumes:
@@ -17,7 +17,7 @@ services:
      - back
 
   back:
-    image: 192.168.22.128:5050/test/java_project/backend:latest
+    image: 192.168.22.128:5050/test/java_project/backend:${IMAGE_TAG}
     env_file:
      - ./.env
     container_name: back
