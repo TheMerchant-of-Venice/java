@@ -37,6 +37,7 @@ deploy_app:
     - cd /home/flex/java_project
     - export IMAGE_TAG=$IMAGE_TAG
     - docker compose pull
+    - docker compose down
     - docker compose up -d
   only:
     - main
