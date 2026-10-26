@@ -33,7 +33,7 @@ test_frontend:
   script:
     - docker run -d --rm --name test-frontend-$CI_PIPELINE_ID $FRONTEND_IMAGE
     - docker exec test-frontend-$CI_PIPELINE_ID nginx -t
-
+    - docker stop test-frontend-$CI_PIPELINE_ID
 
 deploy_app:
   stage: deploy
