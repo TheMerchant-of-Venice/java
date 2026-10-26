@@ -68,6 +68,10 @@ build_backend:
 deploy_app:
   stage: deploy
   image: $DOCKER_IMAGE
+  variables:
+    # Принудительно сбрасываем настройки dind для этой задачи
+    DOCKER_HOST: ""
+    DOCKER_TLS_CERTDIR: ""
   script:
     - cd /home/flex/java_project
     - IMAGE_TAG=$IMAGE_TAG docker compose pull
