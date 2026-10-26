@@ -5,7 +5,6 @@ stages:
 
 variables:
   DOCKER_IMAGE: docker:24.0.5-cli
-  DOCKER_DIND: docker:24.0.5-dind
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
 
 before_script:
@@ -13,13 +12,6 @@ before_script:
 
 build_frontend:
   stage: build
-  image: $DOCKER_IMAGE
-  services:
-    - name: $DOCKER_DIND
-      alias: docker
-      command: ["--insecure-registry=192.168.22.128:5050"]
-  variables:
-     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG -f Dockerfile.frontend .
     - docker push $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
@@ -27,14 +19,6 @@ build_frontend:
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
 
 build_backend:
-  stage: build
-  image: $DOCKER_IMAGE
-  services:
-    - name: $DOCKER_DIND
-      alias: docker
-      command: ["--insecure-registry=192.168.22.128:5050"]
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG -f Dockerfile.backend .
     - docker push $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
@@ -68,10 +52,6 @@ build_backend:
 deploy_app:
   stage: deploy
   image: $DOCKER_IMAGE
-  variables:
-    # Принудительно сбрасываем настройки dind для этой задачи
-    DOCKER_HOST: ""
-    DOCKER_TLS_CERTDIR: ""
   script:
     - cd /home/flex/java_project
     - IMAGE_TAG=$IMAGE_TAG docker compose pull
