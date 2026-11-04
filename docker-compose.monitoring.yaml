@@ -1,0 +1,73 @@
+services:
+  prometheus:
+    image: dhi.io/prometheus:3.15
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prom_data:/var/prometheus
+    networks:
+      - external
+      - internal
+
+  grafana:
+    image: dhi.io/grafana:13.2
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana.yml:/etc/grafana/provisioning/datasource
+      - grafana-storage:/var/lib/grafana
+    networks:
+      - external
+
+  postgres-exporter:
+    image: dhi.io/postgres-exporter:0.20
+    container_name: postgres-exporter
+    environment:
+      DATA_SOURCE_URI: "postgres:5432/java_db?sslmode=disable"
+      DATA_SOURCE_USER: "postgres_exporter"
+      DATA_SOURCE_PASS_FILE: "/run/secrets/pg_password"
+    ports:
+      - "9187:9187"
+    restart: unless-stopped
+    secrets:
+      - pg_password
+    networks:
+      - external
+      - internal
+
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.54.1
+    container_name: cadvisor
+    ports:
+    - 8080:8080
+    volumes:
+    - /:/rootfs:ro
+    - /var/run:/var/run:rw
+    - /sys:/sys:ro
+    - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - external
+      - internal
+
+
+volumes:
+  grafana-storage:
+  prom_data:
+
+secrets:
+  pg_password:
+    file: ./.secrets/pg_password
+
+
+networks:
+  external:
+    driver: bridge
+  internal:
+    driver: bridge
+    internal: true
