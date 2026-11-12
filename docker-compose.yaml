@@ -13,8 +13,8 @@ services:
         tag: "docker.nginx"
     volumes:
      - ./certs:/etc/nginx/ssl:ro
-     - ./configs/nginx.conf:/etc/nginx/nginx.conf:ro
-     - ./configs/default:/etc/nginx/conf.d/default.conf:ro
+     - ./configs/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+     - ./configs/nginx/default:/etc/nginx/conf.d/default.conf:ro
     ports:
      - 80:80
      - 443:443
@@ -86,7 +86,7 @@ services:
       - 24224:24224
       - 24224:24224/udp
     volumes:
-      - ./configs/fluent.conf:/etc/fluent/fluent.conf
+      - ./efk/configs/fluent.conf:/etc/fluent/fluent.conf
     networks:
       - external
 

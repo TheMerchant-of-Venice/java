@@ -10,7 +10,7 @@ services:
     ports:
       - "9200:9200"
     volumes:
-      - ./configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./configs/efk/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       - esdata:/usr/share/elasticsearch/data
     networks:
       - external
