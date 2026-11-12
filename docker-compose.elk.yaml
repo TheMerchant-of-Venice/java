@@ -2,7 +2,7 @@ services:
   elasticsearch:
     image: dhi.io/elasticsearch:9.5.6
     container_name: elasticsearch
-#    restart: unless-stopped
+    restart: unless-stopped
     ulimits:
       nofile:
         soft: 65536
@@ -10,7 +10,7 @@ services:
     ports:
       - "9200:9200"
     volumes:
-      - ./elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       - esdata:/usr/share/elasticsearch/data
     networks:
       - external
@@ -24,16 +24,13 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=elastic
-      - ELASTICSEARCH_PASSWORD=<YOUR-ELASTIC-PASSWORD>
-      # Skip certificate verification if using self-signed cert
+      - ELASTICSEARCH_SERVICEACCOUNTTOKEN=${KIBANA_TOKEN}
       - ELASTICSEARCH_SSL_VERIFICATIONMODE=none
     networks:
       - external
 
 volumes:
   esdata:
-
 
 networks:
   external:

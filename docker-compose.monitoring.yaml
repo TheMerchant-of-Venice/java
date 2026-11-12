@@ -6,7 +6,7 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml
       - prom_data:/var/prometheus
     networks:
       - external
@@ -19,7 +19,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./grafana.yml:/etc/grafana/provisioning/datasource
+      - ./configs/grafana.yml:/etc/grafana/provisioning/datasource
       - grafana-storage:/var/lib/grafana
     networks:
       - external

@@ -48,5 +48,12 @@ server {
 	    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
+	 location = /error404 {
+            return 404;
+        }
+
+	 location = /error502 {
+            return 502;
+        }
 }
 
