@@ -25,7 +25,6 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
       - ELASTICSEARCH_SERVICEACCOUNTTOKEN=${KIBANA_TOKEN}
-      - ELASTICSEARCH_SSL_VERIFICATIONMODE=none
     networks:
       - external
 

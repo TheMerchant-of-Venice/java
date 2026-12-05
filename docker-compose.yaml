@@ -34,10 +34,10 @@ services:
     container_name: back
     restart: unless-stopped
     logging:
-      driver: "fluentd"
-      options:
-        fluentd-address: localhost:24224
-        tag: "docker.java_app"
+     driver: "fluentd"
+     options:
+       fluentd-address: localhost:24224
+       tag: "docker.java_app"
     networks:
      - external
     depends_on:
@@ -86,7 +86,7 @@ services:
       - 24224:24224
       - 24224:24224/udp
     volumes:
-      - ./efk/configs/fluent.conf:/etc/fluent/fluent.conf
+      - ./configs/efk/fluent.conf:/etc/fluent/fluent.conf
     networks:
       - external
 
