@@ -1,8 +1,0 @@
-FROM dhi.io/fluentd:1.20.1-dev AS builder
-
-
-RUN fluent-gem install fluent-plugin-elasticsearch -v 6.0.0
-
-FROM dhi.io/fluentd:1.20.1
-
-COPY --from=builder /usr/local/bundle /usr/local/bundle
