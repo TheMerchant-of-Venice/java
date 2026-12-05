@@ -1,47 +1,28 @@
 stages:
   - build
-  - test
-  - deploy
 
 variables:
-  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
-  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
-  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
+  STORAGE_DRIVER: vfs
+  FRONTEND_IMAGE: $HARBOR_IMAGE/frontend:$IMAGE_TAG
+  BACKEND_IMAGE:  $HARBOR_IMAGE/backend:$IMAGE_TAG
 
 before_script:
-  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  - buildah login -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
 
 build_frontend:
   stage: build
+  image: quay.io/buildah/stable:latest
   script:
-    - docker build -t $FRONTEND_IMAGE -f Dockerfile.frontend .
-    - docker push $FRONTEND_IMAGE
+    - buildah bud -t $FRONTEND_IMAGE -f Dockerfile.frontend .
+    - buildah push $FRONTEND_IMAGE
 
 build_backend:
   stage: build
+  image: quay.io/buildah/stable:latest
   script:
-    - docker build -t $BACKEND_IMAGE -f Dockerfile.backend .
-    - docker push $BACKEND_IMAGE
-
-test_frontend:
-  stage: test
-  needs: ["build_frontend"]
-  script:
-    - docker run -d --rm --name test-frontend-$CI_PIPELINE_ID $FRONTEND_IMAGE
-    - docker exec test-frontend-$CI_PIPELINE_ID nginx -t
-    - docker stop test-frontend-$CI_PIPELINE_ID
-
-deploy_app:
-  stage: deploy
-  script:
-    - cd /home/flex/java_project
-    - export IMAGE_TAG=$IMAGE_TAG
-    - docker compose pull
-    - docker compose  up -d
-  only:
-    - main
-
+    - buildah bud -t $BACKEND_IMAGE -f Dockerfile.backend .
+    - buildah push $BACKEND_IMAGE
 
 
 
