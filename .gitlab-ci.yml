@@ -8,21 +8,21 @@ variables:
   BACKEND_IMAGE:  $HARBOR_IMAGE/backend:$IMAGE_TAG
 
 before_script:
-  - buildah login -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
+  - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
 
 build_frontend:
   stage: build
   image: quay.io/buildah/stable:latest
   script:
-    - buildah bud -t $FRONTEND_IMAGE -f Dockerfile.frontend .
-    - buildah push $FRONTEND_IMAGE
+    - buildah bud --tls-verify=false -t $FRONTEND_IMAGE -f Dockerfile.frontend .
+    - buildah push --tls-verify=false $FRONTEND_IMAGE
 
 build_backend:
   stage: build
   image: quay.io/buildah/stable:latest
   script:
-    - buildah bud -t $BACKEND_IMAGE -f Dockerfile.backend .
-    - buildah push $BACKEND_IMAGE
+    - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
+    - buildah push --tls-verify=false $BACKEND_IMAGE
 
 
 
