@@ -50,7 +50,12 @@ spec:
         - name: backend
           image: harbor.local:30778/myapp/backend:init
           ports:
-            - containerPort: 8080
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: postgres-secret
 ---
 apiVersion: v1
 kind: Service
@@ -60,5 +65,5 @@ spec:
   selector:
     app: backend
   ports:
-    - port: 8080
-      targetPort: 8080
+    - port: 8081
+      targetPort: 8081
