@@ -1,18 +1,19 @@
 stages:
   - build
+  - deploy
 
 variables:
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   STORAGE_DRIVER: vfs
   FRONTEND_IMAGE: $HARBOR_IMAGE/frontend:$IMAGE_TAG
   BACKEND_IMAGE:  $HARBOR_IMAGE/backend:$IMAGE_TAG
-
-before_script:
-  - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
+  APP_NAMESPACE: work
 
 build_frontend:
   stage: build
   image: quay.io/buildah/stable:latest
+  before_script:
+    - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
   script:
     - buildah bud --tls-verify=false -t $FRONTEND_IMAGE -f Dockerfile.frontend .
     - buildah push --tls-verify=false $FRONTEND_IMAGE
@@ -20,9 +21,23 @@ build_frontend:
 build_backend:
   stage: build
   image: quay.io/buildah/stable:latest
+  before_script:
+    - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
   script:
     - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
     - buildah push --tls-verify=false $BACKEND_IMAGE
 
+deploy_app:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  needs: ["build_frontend", "build_backend"]
+  before_script: []              # отменяем глобальный/шаблонный логин — тут buildah нет
+  script:
+    - kubectl set image deployment/frontend frontend=$FRONTEND_IMAGE -n $APP_NAMESPACE
+    - kubectl set image deployment/backend  backend=$BACKEND_IMAGE  -n $APP_NAMESPACE
+    - kubectl rollout status deployment/frontend -n $APP_NAMESPACE --timeout=180s
+    - kubectl rollout status deployment/backend  -n $APP_NAMESPACE --timeout=180s
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
 
 
