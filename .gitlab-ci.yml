@@ -17,6 +17,11 @@ build_frontend:
   script:
     - buildah bud --tls-verify=false -t $FRONTEND_IMAGE -f Dockerfile.frontend .
     - buildah push --tls-verify=false $FRONTEND_IMAGE
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - changes:
+        - Java-app/front-end/**/*
+        - Dockerfile.frontend
 
 build_backend:
   stage: build
@@ -24,6 +29,11 @@ build_backend:
   script:
     - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
     - buildah push --tls-verify=false $BACKEND_IMAGE
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - changes:
+        - Java-app/back-end/**/*
+        - Dockerfile.backend
 
 deploy_frontend:
   stage: deploy
