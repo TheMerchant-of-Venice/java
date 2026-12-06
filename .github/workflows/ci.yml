@@ -7,6 +7,7 @@ env:
   HARBOR_REGISTRY: harbor.local:30778
   HARBOR_IMAGE: harbor.local:30778/myapp
   APP_NAMESPACE: work
+  STORAGE_DRIVER: vfs
 
 jobs:
   build:
