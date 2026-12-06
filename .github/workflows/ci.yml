@@ -7,7 +7,6 @@ env:
   HARBOR_REGISTRY: harbor.local:30778
   HARBOR_IMAGE: harbor.local:30778/myapp
   APP_NAMESPACE: work
-  STORAGE_DRIVER: vfs
 
 jobs:
   build:
@@ -19,7 +18,10 @@ jobs:
       - name: Install buildah
         run: |
           sudo apt-get update
-          sudo apt-get install -y buildah
+          sudo apt-get install -y buildah fuse-overlayfs
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "overlay"\n\n[storage.options.overlay]\nmount_program = "/usr/bin/fuse-overlayfs"\n' | sudo tee /etc/containers/storage.conf
+          sudo rm -rf /var/lib/containers
 
       - name: Login to Harbor
         env:
