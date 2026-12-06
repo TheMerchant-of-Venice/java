@@ -4,7 +4,6 @@ stages:
 
 variables:
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
-  STORAGE_DRIVER: vfs
   FRONTEND_IMAGE: $HARBOR_IMAGE/frontend:$IMAGE_TAG
   BACKEND_IMAGE:  $HARBOR_IMAGE/backend:$IMAGE_TAG
   APP_NAMESPACE: work
@@ -23,9 +22,11 @@ build_backend:
   stage: build
   image: quay.io/buildah/stable:latest
   script:
-    - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
+    - buildah bud --layers --tls-verify=false
+      --cache-from $HARBOR_IMAGE/backend-cache
+      --cache-to $HARBOR_IMAGE/backend-cache
+      -t $BACKEND_IMAGE -f Dockerfile.backend .
     - buildah push --tls-verify=false $BACKEND_IMAGE
-
 
 deploy_frontend:
   stage: deploy
