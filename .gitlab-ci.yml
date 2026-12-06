@@ -22,10 +22,7 @@ build_backend:
   stage: build
   image: quay.io/buildah/stable:latest
   script:
-    - buildah bud --layers --tls-verify=false
-      --cache-from $HARBOR_IMAGE/backend-cache
-      --cache-to $HARBOR_IMAGE/backend-cache
-      -t $BACKEND_IMAGE -f Dockerfile.backend .
+    - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
     - buildah push --tls-verify=false $BACKEND_IMAGE
 
 deploy_frontend:
