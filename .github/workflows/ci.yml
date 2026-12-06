@@ -29,13 +29,13 @@ jobs:
 
       - name: Build & push frontend
         run: |
-          sudo buildah bud --tls-verify=false -t $HARBOR_IMAGE/frontend:${GITHUB_SHA::8} -f Dockerfile.frontend .
-          sudo buildah push --tls-verify=false $HARBOR_IMAGE/frontend:${GITHUB_SHA::8}
+          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/frontend:${GITHUB_SHA::8} -f Dockerfile.frontend .
+          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/frontend:${GITHUB_SHA::8}
 
       - name: Build & push backend
         run: |
-          sudo buildah bud --tls-verify=false -t $HARBOR_IMAGE/backend:${GITHUB_SHA::8} -f Dockerfile.backend .
-          sudo buildah push --tls-verify=false $HARBOR_IMAGE/backend:${GITHUB_SHA::8}
+          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/backend:${GITHUB_SHA::8} -f Dockerfile.backend .
+          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/backend:${GITHUB_SHA::8}
 
   deploy:
     name: Deploy to k8s
