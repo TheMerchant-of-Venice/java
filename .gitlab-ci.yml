@@ -34,7 +34,7 @@ deploy_frontend:
   before_script: []
   script:
     - helm upgrade --install frontend ./helm/frontend
-      --namespace $APP_NAMESPACE --create-namespace
+      --namespace $APP_NAMESPACE
       --set image.repository=$HARBOR_IMAGE/frontend
       --set image.tag=$IMAGE_TAG
       --wait --timeout 3m
@@ -48,7 +48,7 @@ deploy_backend:
   before_script: []
   script:
     - helm upgrade --install backend ./helm/backend
-      --namespace $APP_NAMESPACE --create-namespace
+      --namespace $APP_NAMESPACE
       --set image.repository=$HARBOR_IMAGE/backend
       --set image.tag=$IMAGE_TAG
       --wait --timeout 3m
