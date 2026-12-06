@@ -33,7 +33,16 @@ data:
         server_name _;
         root /usr/share/nginx/html;
         index index.html index.htm;
+
         location / {
             try_files $uri $uri/ /index.html;
+        }
+
+        location = /test-404 {
+            return 404;
+        }
+
+        location = /test-502 {
+            return 502;
         }
     }
