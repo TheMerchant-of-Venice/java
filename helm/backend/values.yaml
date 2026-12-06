@@ -5,7 +5,7 @@ imagePullSecret: regcred
 image:
   repository: harbor.local:30778/myapp/backend
   tag: latest
-  pullPolicy: IfNotPresen
+  pullPolicy: IfNotPresent
 
 resources:
   requests:
