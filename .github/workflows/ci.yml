@@ -21,7 +21,10 @@ jobs:
           sudo apt-get install -y buildah
 
       - name: Login to Harbor
-        run: sudo buildah login --tls-verify=false -u "${{ secrets.HARBOR_USER }}" -p "${{ secrets.HARBOR_PASSWORD }}" $HARBOR_REGISTRY
+        env:
+          HU: ${{ secrets.HARBOR_USER }}
+          HP: ${{ secrets.HARBOR_PASSWORD }}
+        run: sudo -E buildah login --tls-verify=false -u "$HU" -p "$HP" $HARBOR_REGISTRY
 
       - name: Build & push frontend
         run: |
@@ -47,9 +50,11 @@ jobs:
           sudo tar -xzf /tmp/helm.tgz -C /usr/local/bin --strip-components=1 linux-amd64/helm
 
       - name: Setup kubeconfig
+        env:
+          KCFG: ${{ secrets.KUBECONFIG }}
         run: |
           mkdir -p ~/.kube
-          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+          echo "$KCFG" > ~/.kube/config
           chmod 600 ~/.kube/config
 
       - name: Deploy frontend
