@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  labels:
+    {{- include "myapp.labels" . | nindent 4 }}
+data:
+  POSTGRES_USER: {{ .Values.backend.config.POSTGRES_USER | quote }}
+  POSTGRES_DB: {{ .Values.backend.config.POSTGRES_DB | quote }}
+  POSTGRES_HOST: {{ .Values.backend.config.POSTGRES_HOST | quote }}
+  POSTGRES_PORT: {{ .Values.backend.config.POSTGRES_PORT | quote }}
+  REDIS_HOST: {{ .Values.backend.config.REDIS_HOST | quote }}
+  REDIS_PORT: {{ .Values.backend.config.REDIS_PORT | quote }}
+  FLUENTD_ENABLED: {{ .Values.backend.config.FLUENTD_ENABLED | quote }}
+  FLUENTD_HOST: {{ .Values.backend.config.FLUENTD_HOST | quote }}
+  FLUENTD_PORT: {{ .Values.backend.config.FLUENTD_PORT | quote }}
+  SERVER_PORT: {{ .Values.backend.config.SERVER_PORT | quote }}
+  DEBUG: {{ .Values.backend.config.DEBUG | quote }}

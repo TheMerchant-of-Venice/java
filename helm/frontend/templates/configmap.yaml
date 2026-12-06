@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "frontend.fullname" . }}-nginx-conf
+  labels:
+    {{- include "frontend.labels" . | nindent 4 }}
+data:
+  nginx.conf: |
+    user nginx;
+    worker_processes auto;
+    pid /run/nginx.pid;
+    error_log /var/log/nginx/error.log;
+    events {
+        worker_connections 768;
+    }
+    http {
+        sendfile on;
+        tcp_nopush on;
+        types_hash_max_size 2048;
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        keepalive_timeout 120;
+        access_log /var/log/nginx/access.log;
+        gzip on;
+        gzip_comp_level 6;
+        gzip_types text/plain text/css application/json application/javascript;
+        include /etc/nginx/conf.d/*.conf;
+    }
+  default.conf: |
+    server {
+        listen 80 default_server;
+        listen [::]:80 default_server;
+        server_name _;
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }

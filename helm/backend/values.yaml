@@ -1,0 +1,46 @@
+replicaCount: 2
+
+imagePullSecret: regcred
+
+image:
+  repository: harbor.local:30778/myapp/backend
+  tag: latest
+  pullPolicy: IfNotPresen
+
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "250m"
+  limits:
+    memory: "1024Mi"
+    cpu: "500m"
+
+service:
+  type: ClusterIP
+  port: 8081
+
+ingress:
+  enabled: true
+  className: nginx
+  host: web.example.com
+  tls:
+    enabled: true
+    tlsSecret: web-tls
+  annotations: {}
+
+config:
+  postgresUser: "java_user"
+  postgresDb: "java_db"
+  postgresHost: "postgres-postgresql"
+  postgresPort: "5432"
+  redisHost: "redis-master"
+  redisPort: "6379"
+  fluentdEnabled: "true"
+  fluentdHost: "fluentd"
+  fluentdPort: "24224"
+  serverPort: "8081"
+  debug: "false"
+
+secret:
+  create: false
+  existingSecret: "postgres-secret"

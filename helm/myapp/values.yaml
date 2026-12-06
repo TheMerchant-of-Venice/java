@@ -1,0 +1,34 @@
+namespace: work
+
+imagePullSecret: regcred
+
+frontend:
+  image:
+    repository: harbor.local:30778/myapp/frontend
+    tag: latest                 # CI будет перезаписывать через --set
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+
+backend:
+  image:
+    repository: harbor.local:30778/myapp/backend
+    tag: latest
+  replicas: 1
+  service:
+    port: 8081
+  config:
+    POSTGRES_USER: "java_user"
+    POSTGRES_DB: "java_db"
+    POSTGRES_HOST: "postgres-postgresql"      # ваша БД в work — короткое имя ок
+    POSTGRES_PORT: "5432"
+    REDIS_HOST: "redis-master"
+    REDIS_PORT: "6379"
+    FLUENTD_ENABLED: "true"
+    FLUENTD_HOST: "fluentd"
+    FLUENTD_PORT: "24224"
+    SERVER_PORT: "8081"
+    DEBUG: "false"
+  dbSecretName: postgres-secret               # существующий секрет в work

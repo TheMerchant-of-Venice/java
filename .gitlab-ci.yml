@@ -9,11 +9,12 @@ variables:
   BACKEND_IMAGE:  $HARBOR_IMAGE/backend:$IMAGE_TAG
   APP_NAMESPACE: work
 
+before_script:
+  - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
+
 build_frontend:
   stage: build
   image: quay.io/buildah/stable:latest
-  before_script:
-    - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
   script:
     - buildah bud --tls-verify=false -t $FRONTEND_IMAGE -f Dockerfile.frontend .
     - buildah push --tls-verify=false $FRONTEND_IMAGE
@@ -21,23 +22,35 @@ build_frontend:
 build_backend:
   stage: build
   image: quay.io/buildah/stable:latest
-  before_script:
-    - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
   script:
     - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
     - buildah push --tls-verify=false $BACKEND_IMAGE
 
-deploy_app:
+
+deploy_frontend:
   stage: deploy
-  image: bitnami/kubectl:latest
-  needs: ["build_frontend", "build_backend"]
-  before_script: []              # отменяем глобальный/шаблонный логин — тут buildah нет
+  image: alpine/helm:3.16.3
+  needs: ["build_frontend"]
+  before_script: []
   script:
-    - kubectl set image deployment/frontend frontend=$FRONTEND_IMAGE -n $APP_NAMESPACE
-    - kubectl set image deployment/backend  backend=$BACKEND_IMAGE  -n $APP_NAMESPACE
-    - kubectl rollout status deployment/frontend -n $APP_NAMESPACE --timeout=180s
-    - kubectl rollout status deployment/backend  -n $APP_NAMESPACE --timeout=180s
+    - helm upgrade --install frontend ./helm/frontend
+      --namespace $APP_NAMESPACE --create-namespace
+      --set image.repository=$HARBOR_IMAGE/frontend
+      --set image.tag=$IMAGE_TAG
+      --wait --timeout 3m
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
-
+deploy_backend:
+  stage: deploy
+  image: alpine/helm:3.16.3
+  needs: ["build_backend"]
+  before_script: []
+  script:
+    - helm upgrade --install backend ./helm/backend
+      --namespace $APP_NAMESPACE --create-namespace
+      --set image.repository=$HARBOR_IMAGE/backend
+      --set image.tag=$IMAGE_TAG
+      --wait --timeout 3m
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

@@ -1,0 +1,30 @@
+replicaCount: 2
+
+imagePullSecret: regcred
+
+image:
+  repository: harbor.local:30778/myapp/frontend
+  tag: latest
+  pullPolicy: IfNotPresen
+
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "250m"
+  limits:
+    memory: "256Mi"
+    cpu: "500m"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  host: web.example.com
+  path: /
+  pathType: Prefix
+  tls:
+    enabled: true
+    tlsSecret: web-tls
