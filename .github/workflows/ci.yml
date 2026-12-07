@@ -43,5 +43,5 @@ jobs:
 
       - name: Deploy
         run: |
-          helm upgrade --install frontend ./helm/frontend --namespace $APP_NAMESPACE --create-namespace --set image.repository=$HARBOR_IMAGE/frontend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
-          helm upgrade --install backend ./helm/backend --namespace $APP_NAMESPACE --create-namespace --set image.repository=$HARBOR_IMAGE/backend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
+          helm upgrade --install frontend ./helm/frontend --namespace $APP_NAMESPACE --set image.repository=$HARBOR_IMAGE/frontend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
+          helm upgrade --install backend ./helm/backend --namespace $APP_NAMESPACE --set image.repository=$HARBOR_IMAGE/backend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
