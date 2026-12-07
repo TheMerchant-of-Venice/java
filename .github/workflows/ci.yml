@@ -2,6 +2,11 @@ name: CI/CD
 
 on:
   push:
+    branches: [main, 'feature/**']
+    paths:
+      - 'Java-app/front-end/**'
+      - 'Java-app/back-end/**'
+      - 'Dockerfile.*'
 
 env:
   HARBOR_REGISTRY: ${{ vars.HARBOR_REGISTRY }}
@@ -10,35 +15,29 @@ env:
 
 jobs:
   build:
-    name: Build and push images
     runs-on: [self-hosted, k8s]
+    strategy:
+      matrix:
+        component: [frontend, backend]
     steps:
       - uses: actions/checkout@v4
-
       - name: Login to Harbor
         env:
           HU: ${{ secrets.HARBOR_USER }}
           HP: ${{ secrets.HARBOR_PASSWORD }}
         run: sudo -E buildah login --tls-verify=false -u "$HU" -p "$HP" $HARBOR_REGISTRY
 
-      - name: Build & push frontend
+      - name: Build & push ${{ matrix.component }}
         run: |
-          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/frontend:${GITHUB_SHA::8} -f Dockerfile.frontend .
-          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/frontend:${GITHUB_SHA::8}
-
-      - name: Build & push backend
-        run: |
-          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/backend:${GITHUB_SHA::8} -f Dockerfile.backend .
-          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/backend:${GITHUB_SHA::8}
+          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/${{ matrix.component }}:${GITHUB_SHA::8} -f Dockerfile.${{ matrix.component }} .
+          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/${{ matrix.component }}:${GITHUB_SHA::8}
 
   deploy:
-    name: Deploy to k8s
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
-
       - name: Setup kubeconfig
         env:
           KCFG: ${{ secrets.KUBECONFIG }}
@@ -47,16 +46,7 @@ jobs:
           echo "$KCFG" > ~/.kube/config
           chmod 600 ~/.kube/config
 
-      - name: Deploy frontend
+      - name: Deploy
         run: |
-          helm upgrade --install frontend ./helm/frontend \
-            --namespace $APP_NAMESPACE --create-namespace \
-            --set image.repository=$HARBOR_IMAGE/frontend \
-            --set image.tag=${GITHUB_SHA::8}
-
-      - name: Deploy backend
-        run: |
-          helm upgrade --install backend ./helm/backend \
-            --namespace $APP_NAMESPACE --create-namespace \
-            --set image.repository=$HARBOR_IMAGE/backend \
-            --set image.tag=${GITHUB_SHA::8}
+          helm upgrade --install frontend ./helm/frontend --namespace $APP_NAMESPACE --create-namespace --set image.repository=$HARBOR_IMAGE/frontend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
+          helm upgrade --install backend ./helm/backend --namespace $APP_NAMESPACE --create-namespace --set image.repository=$HARBOR_IMAGE/backend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
