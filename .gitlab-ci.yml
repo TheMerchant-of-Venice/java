@@ -1,64 +1,47 @@
-stages:
-  - build
-  - deploy
+name: CI/CD
 
-variables:
-  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
-  FRONTEND_IMAGE: $HARBOR_IMAGE/frontend:$IMAGE_TAG
-  BACKEND_IMAGE:  $HARBOR_IMAGE/backend:$IMAGE_TAG
+on:
+  push:
+    branches: [main, 'feature/**']
+    paths:
+      - 'Java-app/front-end/**'
+      - 'Java-app/back-end/**'
+      - 'Dockerfile.*'
+      - 'helm/**'
+
+env:
+  HARBOR_REGISTRY: ${{ vars.HARBOR_REGISTRY }}
+  HARBOR_IMAGE: ${{ vars.HARBOR_IMAGE }}
   APP_NAMESPACE: work
 
-before_script:
-  - buildah login --tls-verify=false -u $HARBOR_USER -p $HARBOR_PASSWORD $HARBOR_REGISTRY
+jobs:
+  build:
+    runs-on: [self-hosted, k8s]
+    strategy:
+      matrix:
+        component: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
 
-build_frontend:
-  stage: build
-  image: quay.io/buildah/stable:latest
-  script:
-    - buildah bud --tls-verify=false -t $FRONTEND_IMAGE -f Dockerfile.frontend .
-    - buildah push --tls-verify=false $FRONTEND_IMAGE
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-    - changes:
-        - Java-app/front-end/**/*
-        - Dockerfile.frontend
+      - name: Login to Harbor
+        env:
+          HU: ${{ secrets.HARBOR_USER }}
+          HP: ${{ secrets.HARBOR_PASSWORD }}
+        run: sudo -E buildah login --tls-verify=false -u "$HU" -p "$HP" $HARBOR_REGISTRY
 
-build_backend:
-  stage: build
-  image: quay.io/buildah/stable:latest
-  script:
-    - buildah bud --tls-verify=false -t $BACKEND_IMAGE -f Dockerfile.backend .
-    - buildah push --tls-verify=false $BACKEND_IMAGE
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-    - changes:
-        - Java-app/back-end/**/*
-        - Dockerfile.backend
+      - name: Build & push ${{ matrix.component }}
+        run: |
+          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/${{ matrix.component }}:${GITHUB_SHA::8} -f Dockerfile.${{ matrix.component }} .
+          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/${{ matrix.component }}:${GITHUB_SHA::8}
 
-deploy_frontend:
-  stage: deploy
-  image: alpine/helm:3.16.3
-  needs: ["build_frontend"]
-  before_script: []
-  script:
-    - helm upgrade --install frontend ./helm/frontend
-      --namespace $APP_NAMESPACE
-      --set image.repository=$HARBOR_IMAGE/frontend
-      --set image.tag=$IMAGE_TAG
-      --wait --timeout 3m
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, k8s]
+    steps:
+      - uses: actions/checkout@v4
 
-deploy_backend:
-  stage: deploy
-  image: alpine/helm:3.16.3
-  needs: ["build_backend"]
-  before_script: []
-  script:
-    - helm upgrade --install backend ./helm/backend
-      --namespace $APP_NAMESPACE
-      --set image.repository=$HARBOR_IMAGE/backend
-      --set image.tag=$IMAGE_TAG
-      --wait --timeout 3m
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+      - name: Deploy
+        run: |
+          helm upgrade --install frontend ./helm/frontend --namespace $APP_NAMESPACE --set image.repository=$HARBOR_IMAGE/frontend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
+          helm upgrade --install backend ./helm/backend --namespace $APP_NAMESPACE --set image.repository=$HARBOR_IMAGE/backend --set image.tag=${GITHUB_SHA::8} --wait --timeout 3m
