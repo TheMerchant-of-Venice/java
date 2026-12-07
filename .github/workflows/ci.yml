@@ -21,7 +21,6 @@ jobs:
           sudo apt-get install -y buildah fuse-overlayfs
           sudo mkdir -p /etc/containers
           printf '[storage]\ndriver = "overlay"\n\n[storage.options.overlay]\nmount_program = "/usr/bin/fuse-overlayfs"\n' | sudo tee /etc/containers/storage.conf
-          sudo rm -rf /var/lib/containers
 
       - name: Login to Harbor
         env:
