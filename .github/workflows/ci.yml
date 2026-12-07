@@ -16,22 +16,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Проверить переменные
+        run: |
+          echo "REGISTRY=[$REGISTRY]"
+          echo "IMAGE=[$IMAGE]"
+          echo "vars.HARBOR_REGISTRY=[${{ vars.HARBOR_REGISTRY }}]"
+          echo "vars.HARBOR_IMAGE=[${{ vars.HARBOR_IMAGE }}]"
+          if [ -z "$REGISTRY" ] || [ -z "$IMAGE" ]; then
+            echo "::error::Переменные HARBOR_REGISTRY / HARBOR_IMAGE не заданы."
+            echo "::error::Settings → Secrets and variables → Actions → Variables (не Secrets!)"
+            exit 1
+          fi
+
       - name: Логин в Harbor
         run: |
           echo "${{ secrets.HARBOR_PASSWORD }}" | \
-            docker login $REGISTRY \
+            docker login "$REGISTRY" \
               -u "${{ secrets.HARBOR_USER }}" \
               --password-stdin
 
       - name: Собрать и запушить frontend
         run: |
-          docker build -t $IMAGE/frontend:${GITHUB_SHA::8} -f Dockerfile.frontend .
-          docker push $IMAGE/frontend:${GITHUB_SHA::8}
+          docker build -t "$IMAGE/frontend:${GITHUB_SHA::8}" -f Dockerfile.frontend .
+          docker push "$IMAGE/frontend:${GITHUB_SHA::8}"
 
       - name: Собрать и запушить backend
         run: |
-          docker build -t $IMAGE/backend:${GITHUB_SHA::8} -f Dockerfile.backend .
-          docker push $IMAGE/backend:${GITHUB_SHA::8}
+          docker build -t "$IMAGE/backend:${GITHUB_SHA::8}" -f Dockerfile.backend .
+          docker push "$IMAGE/backend:${GITHUB_SHA::8}"
 
   deploy:
     name: Задеплоить
@@ -49,15 +61,15 @@ jobs:
       - name: Задеплоить frontend
         run: |
           helm upgrade --install frontend ./helm/frontend \
-            --namespace $NAMESPACE --create-namespace \
-            --set image.repository=$IMAGE/frontend \
-            --set image.tag=${GITHUB_SHA::8} \
+            --namespace "$NAMESPACE" --create-namespace \
+            --set image.repository="$IMAGE/frontend" \
+            --set image.tag="${GITHUB_SHA::8}" \
             --wait --timeout 3m
 
       - name: Задеплоить backend
         run: |
           helm upgrade --install backend ./helm/backend \
-            --namespace $NAMESPACE --create-namespace \
-            --set image.repository=$IMAGE/backend \
-            --set image.tag=${GITHUB_SHA::8} \
+            --namespace "$NAMESPACE" --create-namespace \
+            --set image.repository="$IMAGE/backend" \
+            --set image.tag="${GITHUB_SHA::8}" \
             --wait --timeout 3m
