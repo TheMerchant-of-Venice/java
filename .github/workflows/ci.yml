@@ -1,4 +1,4 @@
-name: CI/CD with Kaniko
+name: CI/CD
 
 on:
   push:
@@ -16,43 +16,52 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Kaniko требует, чтобы креды лежали в файле config.json
-      - name: Create Kaniko auth config
-        run: |
-          mkdir -p /kaniko/.docker
-          echo "{\"auths\":{\"$HARBOR_REGISTRY\":{\"username\":\"${{ secrets.HARBOR_USER }}\",\"password\":\"${{ secrets.HARBOR_PASSWORD }}\"}}}" > /kaniko/.docker/config.json
-
-      # Сборка и пуш фронтенда одной командой
       - name: Build & push frontend
-        run: |
-          /kaniko/executor \
-            --context . \
-            --dockerfile Dockerfile.frontend \
-            --destination $HARBOR_IMAGE/frontend:${GITHUB_SHA::8} \
-            --insecure \
-            --insecure-pull
+        uses: aevea/action-kaniko@master
+        with:
+          image: myapp/frontend
+          tag: ${{ github.sha }}
+          path: .
+          dockerfile: Dockerfile.frontend
+          registry: ${{ env.HARBOR_REGISTRY }}
+          username: ${{ secrets.HARBOR_USER }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+          extra_args: --insecure --insecure-pull
 
-      # Сборка и пуш бэкенда
       - name: Build & push backend
-        run: |
-          /kaniko/executor \
-            --context . \
-            --dockerfile Dockerfile.backend \
-            --destination $HARBOR_IMAGE/backend:${GITHUB_SHA::8} \
-            --insecure \
-            --insecure-pull
+        uses: aevea/action-kaniko@master
+        with:
+          image: myapp/backend
+          tag: ${{ github.sha }}
+          path: .
+          dockerfile: Dockerfile.backend
+          registry: ${{ env.HARBOR_REGISTRY }}
+          username: ${{ secrets.HARBOR_USER }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+          extra_args: --insecure --insecure-pull
 
   deploy:
     name: Deploy to k8s
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
 
+      # Установка Helm (только если его нет на сервере)
+      - name: Install helm
+        run: |
+          if ! command -v helm &> /dev/null; then
+            curl -fsSL https://get.helm.sh/helm-v3.16.3-linux-amd64.tar.gz -o /tmp/helm.tgz
+            sudo tar -xzf /tmp/helm.tgz -C /usr/local/bin --strip-components=1 linux-amd64/helm
+          fi
+
       - name: Setup kubeconfig
+        env:
+          KCFG: ${{ secrets.KUBECONFIG }}
         run: |
           mkdir -p ~/.kube
-          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+          printf '%s' "$KCFG" > ~/.kube/config
           chmod 600 ~/.kube/config
 
       - name: Deploy frontend
@@ -60,7 +69,7 @@ jobs:
           helm upgrade --install frontend ./helm/frontend \
             --namespace $APP_NAMESPACE --create-namespace \
             --set image.repository=$HARBOR_IMAGE/frontend \
-            --set image.tag=${GITHUB_SHA::8} \
+            --set image.tag=${{ github.sha }} \
             --atomic --wait --timeout 3m
 
       - name: Deploy backend
@@ -68,5 +77,5 @@ jobs:
           helm upgrade --install backend ./helm/backend \
             --namespace $APP_NAMESPACE --create-namespace \
             --set image.repository=$HARBOR_IMAGE/backend \
-            --set image.tag=${GITHUB_SHA::8} \
+            --set image.tag=${{ github.sha }} \
             --atomic --wait --timeout 3m
