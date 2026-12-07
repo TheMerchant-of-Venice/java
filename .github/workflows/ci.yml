@@ -11,44 +11,44 @@ env:
 
 jobs:
   build:
-    name: Build and push images (Kaniko)
+    name: Build and push images (Kaniko Native)
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
 
       - name: Build & push frontend
-        uses: aevea/action-kaniko@master
-        with:
-          image: myapp/frontend
-          tag: ${{ github.sha }}
-          path: .
-          dockerfile: Dockerfile.frontend
-          registry: ${{ env.HARBOR_REGISTRY }}
-          username: ${{ secrets.HARBOR_USER }}
-          password: ${{ secrets.HARBOR_PASSWORD }}
-          extra_args: --insecure --insecure-pull
+        run: |
+          cat <<EOF > /tmp/config.json
+          {"auths":{"$HARBOR_REGISTRY":{"username":"${{ secrets.HARBOR_USER }}","password":"${{ secrets.HARBOR_PASSWORD }}"}}}
+          EOF
+          
+          sudo docker run --rm \
+            -v ${{ github.workspace }}:/workspace \
+            -v /tmp/config.json:/kaniko/.docker/config.json \
+            gcr.io/kaniko-project/executor:v1.23.2 \
+            --context /workspace \
+            --dockerfile /workspace/Dockerfile.frontend \
+            --destination $HARBOR_IMAGE/frontend:${GITHUB_SHA::8} \
+            --insecure --insecure-pull
 
       - name: Build & push backend
-        uses: aevea/action-kaniko@master
-        with:
-          image: myapp/backend
-          tag: ${{ github.sha }}
-          path: .
-          dockerfile: Dockerfile.backend
-          registry: ${{ env.HARBOR_REGISTRY }}
-          username: ${{ secrets.HARBOR_USER }}
-          password: ${{ secrets.HARBOR_PASSWORD }}
-          extra_args: --insecure --insecure-pull
+        run: |
+          sudo docker run --rm \
+            -v ${{ github.workspace }}:/workspace \
+            -v /tmp/config.json:/kaniko/.docker/config.json \
+            gcr.io/kaniko-project/executor:v1.23.2 \
+            --context /workspace \
+            --dockerfile /workspace/Dockerfile.backend \
+            --destination $HARBOR_IMAGE/backend:${GITHUB_SHA::8} \
+            --insecure --insecure-pull
 
   deploy:
     name: Deploy to k8s
     needs: build
-    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
 
-      # Установка Helm (только если его нет на сервере)
       - name: Install helm
         run: |
           if ! command -v helm &> /dev/null; then
@@ -69,7 +69,7 @@ jobs:
           helm upgrade --install frontend ./helm/frontend \
             --namespace $APP_NAMESPACE --create-namespace \
             --set image.repository=$HARBOR_IMAGE/frontend \
-            --set image.tag=${{ github.sha }} \
+            --set image.tag=${GITHUB_SHA::8} \
             --atomic --wait --timeout 3m
 
       - name: Deploy backend
@@ -77,5 +77,5 @@ jobs:
           helm upgrade --install backend ./helm/backend \
             --namespace $APP_NAMESPACE --create-namespace \
             --set image.repository=$HARBOR_IMAGE/backend \
-            --set image.tag=${{ github.sha }} \
+            --set image.tag=${GITHUB_SHA::8} \
             --atomic --wait --timeout 3m
