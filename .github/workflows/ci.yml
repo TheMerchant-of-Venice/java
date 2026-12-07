@@ -4,8 +4,8 @@ on:
   push:
 
 env:
-  HARBOR_REGISTRY: harbor.local:30778
-  HARBOR_IMAGE: harbor.local:30778/myapp
+  HARBOR_REGISTRY: ${{ vars.HARBOR_REGISTRY }}
+  HARBOR_IMAGE: ${{ vars.HARBOR_IMAGE }}
   APP_NAMESPACE: work
 
 jobs:
@@ -38,7 +38,6 @@ jobs:
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
-
 
       - name: Setup kubeconfig
         env:
