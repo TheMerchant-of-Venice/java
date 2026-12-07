@@ -11,20 +11,23 @@ env:
 
 jobs:
   build:
-    name: Build and push images (Kaniko Native)
+    name: Build and push images (Kaniko)
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
 
       - name: Build & push frontend
         run: |
+          # Создаем файл с паролями для Kaniko
           cat <<EOF > /tmp/config.json
           {"auths":{"$HARBOR_REGISTRY":{"username":"${{ secrets.HARBOR_USER }}","password":"${{ secrets.HARBOR_PASSWORD }}"}}}
           EOF
           
-          sudo docker run --rm \
+          # Запускаем официальный Kaniko (без sudo, с пробросом docker.sock на всякий случай)
+          docker run --rm \
             -v ${{ github.workspace }}:/workspace \
             -v /tmp/config.json:/kaniko/.docker/config.json \
+            -v /var/run/docker.sock:/var/run/docker.sock \
             gcr.io/kaniko-project/executor:v1.23.2 \
             --context /workspace \
             --dockerfile /workspace/Dockerfile.frontend \
@@ -33,9 +36,10 @@ jobs:
 
       - name: Build & push backend
         run: |
-          sudo docker run --rm \
+          docker run --rm \
             -v ${{ github.workspace }}:/workspace \
             -v /tmp/config.json:/kaniko/.docker/config.json \
+            -v /var/run/docker.sock:/var/run/docker.sock \
             gcr.io/kaniko-project/executor:v1.23.2 \
             --context /workspace \
             --dockerfile /workspace/Dockerfile.backend \
