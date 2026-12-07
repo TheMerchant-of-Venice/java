@@ -2,74 +2,76 @@ name: CI/CD
 
 on:
   push:
-    branches: [main]
 
 env:
-  REGISTRY:  ${{ vars.HARBOR_REGISTRY }}      # harbor.local:30778
-  IMAGE:     ${{ vars.HARBOR_IMAGE }}         # harbor.local:30778/myapp
-  NAMESPACE: work
+  HARBOR_REGISTRY: harbor.local:30778
+  HARBOR_IMAGE: harbor.local:30778/myapp
+  APP_NAMESPACE: work
 
 jobs:
   build:
-    name: Собрать и запушить
+    name: Build and push images
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Проверить переменные
+      - name: Install buildah
         run: |
-          echo "REGISTRY=[$REGISTRY]"
-          echo "IMAGE=[$IMAGE]"
-          echo "vars.HARBOR_REGISTRY=[${{ vars.HARBOR_REGISTRY }}]"
-          echo "vars.HARBOR_IMAGE=[${{ vars.HARBOR_IMAGE }}]"
-          if [ -z "$REGISTRY" ] || [ -z "$IMAGE" ]; then
-            echo "::error::Переменные HARBOR_REGISTRY / HARBOR_IMAGE не заданы."
-            echo "::error::Settings → Secrets and variables → Actions → Variables (не Secrets!)"
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y buildah fuse-overlayfs
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "overlay"\n\n[storage.options.overlay]\nmount_program = "/usr/bin/fuse-overlayfs"\n' | sudo tee /etc/containers/storage.conf
+          sudo rm -rf /var/lib/containers
 
-      - name: Логин в Harbor
-        run: |
-          echo "${{ secrets.HARBOR_PASSWORD }}" | \
-            docker login "$REGISTRY" \
-              -u "${{ secrets.HARBOR_USER }}" \
-              --password-stdin
+      - name: Login to Harbor
+        env:
+          HU: ${{ secrets.HARBOR_USER }}
+          HP: ${{ secrets.HARBOR_PASSWORD }}
+        run: sudo -E buildah login --tls-verify=false -u "$HU" -p "$HP" $HARBOR_REGISTRY
 
-      - name: Собрать и запушить frontend
+      - name: Build & push frontend
         run: |
-          docker build -t "$IMAGE/frontend:${GITHUB_SHA::8}" -f Dockerfile.frontend .
-          docker push "$IMAGE/frontend:${GITHUB_SHA::8}"
+          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/frontend:${GITHUB_SHA::8} -f Dockerfile.frontend .
+          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/frontend:${GITHUB_SHA::8}
 
-      - name: Собрать и запушить backend
+      - name: Build & push backend
         run: |
-          docker build -t "$IMAGE/backend:${GITHUB_SHA::8}" -f Dockerfile.backend .
-          docker push "$IMAGE/backend:${GITHUB_SHA::8}"
+          sudo -E buildah bud --tls-verify=false -t $HARBOR_IMAGE/backend:${GITHUB_SHA::8} -f Dockerfile.backend .
+          sudo -E buildah push --tls-verify=false $HARBOR_IMAGE/backend:${GITHUB_SHA::8}
 
   deploy:
-    name: Задеплоить
+    name: Deploy to k8s
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, k8s]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Настроить kubeconfig
+      - name: Install helm
+        run: |
+          curl -fsSL https://get.helm.sh/helm-v3.16.3-linux-amd64.tar.gz -o /tmp/helm.tgz
+          sudo tar -xzf /tmp/helm.tgz -C /usr/local/bin --strip-components=1 linux-amd64/helm
+
+      - name: Setup kubeconfig
+        env:
+          KCFG: ${{ secrets.KUBECONFIG }}
         run: |
           mkdir -p ~/.kube
-          printf '%s' "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+          echo "$KCFG" > ~/.kube/config
           chmod 600 ~/.kube/config
 
-      - name: Задеплоить frontend
+      - name: Deploy frontend
         run: |
           helm upgrade --install frontend ./helm/frontend \
-            --namespace "$NAMESPACE" --create-namespace \
-            --set image.repository="$IMAGE/frontend" \
-            --set image.tag="${GITHUB_SHA::8}" \
+            --namespace $APP_NAMESPACE \
+            --set image.repository=$HARBOR_IMAGE/frontend \
+            --set image.tag=${GITHUB_SHA::8} \
             --wait --timeout 3m
 
-      - name: Задеплоить backend
+      - name: Deploy backend
         run: |
           helm upgrade --install backend ./helm/backend \
-            --namespace "$NAMESPACE" --create-namespace \
-            --set image.repository="$IMAGE/backend" \
-            --set image.tag="${GITHUB_SHA::8}" \
+            --namespace $APP_NAMESPACE \
+            --set image.repository=$HARBOR_IMAGE/backend \
+            --set image.tag=${GITHUB_SHA::8} \
             --wait --timeout 3m
