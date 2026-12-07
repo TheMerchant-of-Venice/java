@@ -15,8 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Установка Buildah удалена, так как он уже есть на сервере
-
       - name: Login to Harbor
         env:
           HU: ${{ secrets.HARBOR_USER }}
@@ -41,13 +39,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Проверка наличия Helm (установит, только если его нет)
-      - name: Check helm
-        run: |
-          if ! command -v helm &> /dev/null; then
-            curl -fsSL https://get.helm.sh/helm-v3.16.3-linux-amd64.tar.gz -o /tmp/helm.tgz
-            sudo tar -xzf /tmp/helm.tgz -C /usr/local/bin --strip-components=1 linux-amd64/helm
-          fi
 
       - name: Setup kubeconfig
         env:
@@ -62,13 +53,11 @@ jobs:
           helm upgrade --install frontend ./helm/frontend \
             --namespace $APP_NAMESPACE --create-namespace \
             --set image.repository=$HARBOR_IMAGE/frontend \
-            --set image.tag=${GITHUB_SHA::8} \
-            --atomic --wait --timeout 3m
+            --set image.tag=${GITHUB_SHA::8}
 
       - name: Deploy backend
         run: |
           helm upgrade --install backend ./helm/backend \
             --namespace $APP_NAMESPACE --create-namespace \
             --set image.repository=$HARBOR_IMAGE/backend \
-            --set image.tag=${GITHUB_SHA::8} \
-            --atomic --wait --timeout 3m
+            --set image.tag=${GITHUB_SHA::8}
